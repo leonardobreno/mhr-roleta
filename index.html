@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MHR Roleta</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- Cabeçalho -->
+        <header class="header">
+            <h1>MHR ROLETA</h1>
+            <p>MONSTER HUNTER RISE</p>
+            <div class="header-line"></div>
+        </header>
+
+        <!-- Área principal -->
+        <section class="roulette-section">
+
+            <div class="roulette-container">
+
+                <!-- Ponteiro -->
+                <div class="pointer"></div>
+
+                <!-- Roleta -->
+                <div class="roulette-wheel">
+                    <div class="wheel-center">
+                        <span></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Resultado -->
+            <div class="result-panel">
+                <h2>ARMA SORTEADA</h2>
+
+                <div class="result-content">
+                    <p>Aguardando sorteio...</p>
+                </div>
+            </div>
+
+            <!-- Botão -->
+            <button class="spin-button" id="spinButton">
+                GIRAR ROLETA
+            </button>
+
+            <button class="reset-button" id="resetButton">
+                REINICIAR ROLETA
+            </button>
+
+        </section>
+
+        <!-- Informações -->
+        <section class="information">
+
+            <div class="info-card">
+                <h3>ARMAS RESTANTES</h3>
+                <p id="remainingWeapons">14 / 14</p>
+            </div>
+
+            <div class="info-card">
+                <h3>ARMAS SORTEADAS</h3>
+                <p id="drawnWeapons">0</p>
+            </div>
+
+        </section>
+
+        <!-- Histórico -->
+        <section class="history">
+
+            <h2>HISTÓRICO DE SORTEIOS</h2>
+
+            <div class="history-content" id="historyContent">
+                <p>Nenhuma arma sorteada ainda.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/weapons.js"></script>
+    <script src="js/roulette.js"></script>
+
+</body>
+
+</html>
