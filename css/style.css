@@ -307,7 +307,8 @@ body {
 
     z-index: 1;
 
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: pointer;
     user-select: none;
 }
 
@@ -434,4 +435,49 @@ body {
 .roulette-wheel {
     outline: 2px solid var(--creme);
     border: 3px solid var(--creme);
+
+}
+
+/* ==============================
+   HISTÓRICO - ORGANIZAÇÃO DOS ITENS
+============================== */
+
+.history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* ==============================
+   BOTÃO DE REMOVER ARMA
+============================== */
+
+.remove-weapon-button {
+    background-color: var(--madeira);
+    color: var(--creme);
+
+    border: 1px solid var(--dourado);
+    border-radius: 5px;
+
+    padding: 7px 12px;
+
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: 0.2s;
+
+    appearance: none;
+}
+
+.remove-weapon-button:hover:not(:disabled) {
+    background-color: var(--dourado);
+    color: var(--carvao);
+}
+
+.remove-weapon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

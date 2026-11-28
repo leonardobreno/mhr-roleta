@@ -21,6 +21,146 @@ let isSpinning = false;
 // Arma selecionada
 let selectedWeapon = null;
 
+// ==============================
+// SALVAMENTO AUTOMÁTICO
+// ==============================
+
+let drawnWeapons = [];
+
+const STORAGE_KEY = "mhr-roleta-save";
+
+
+function saveProgress() {
+
+    const saveData = {
+        remaining: remainingWeapons.map(weapon => weapon.id),
+        drawn: drawnWeapons.map(weapon => weapon.id)
+    };
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(saveData)
+    );
+}
+
+
+
+function loadProgress() {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+
+    if (!savedData) return;
+
+    try {
+        const data = JSON.parse(savedData);
+
+        if (
+            !Array.isArray(data.remaining) ||
+            !Array.isArray(data.drawn)
+        ) return;
+
+        const drawnIds = [...new Set(data.drawn)]
+            .filter(id => weapons.some(weapon => weapon.id === id));
+
+        const remainingIds = [...new Set(data.remaining)]
+            .filter(id => weapons.some(weapon => weapon.id === id));
+
+        drawnWeapons = drawnIds.map(id =>
+            weapons.find(weapon => weapon.id === id)
+        );
+
+        remainingWeapons = weapons.filter(weapon =>
+            remainingIds.includes(weapon.id) ||
+            (!drawnIds.includes(weapon.id) && !remainingIds.includes(weapon.id))
+        );
+
+    } catch (error) {
+        console.error("Erro ao carregar progresso:", error);
+    }
+}
+
+
+
+
+function renderHistory() {
+    historyContent.innerHTML = "";
+
+    if (drawnWeapons.length === 0) {
+        historyContent.innerHTML =
+            "<p>Nenhuma arma sorteada ainda.</p>";
+
+        resultContent.innerHTML =
+            "<p>Aguardando sorteio...</p>";
+
+        return;
+    }
+
+    [...drawnWeapons].reverse().forEach((weapon, index) => {
+        const item = document.createElement("div");
+        item.classList.add("history-item");
+
+        const name = document.createElement("span");
+        name.textContent =
+            `${drawnWeapons.length - index}. ${weapon.name}`;
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "REMOVER";
+        removeButton.type = "button";
+        removeButton.classList.add("remove-weapon-button");
+
+        removeButton.disabled = isSpinning;
+
+        removeButton.addEventListener("click", () => {
+            removeDrawnWeapon(weapon.id);
+        });
+
+        item.appendChild(name);
+        item.appendChild(removeButton);
+
+        historyContent.appendChild(item);
+    });
+
+    showResult(drawnWeapons[drawnWeapons.length - 1]);
+}
+
+
+
+function removeWeaponFromWheel(weaponId) {
+    if (isSpinning) return;
+
+    const weapon = remainingWeapons.find(
+        weapon => weapon.id === weaponId
+    );
+
+    if (!weapon) return;
+
+    // Remove da roleta
+    remainingWeapons = remainingWeapons.filter(
+        weapon => weapon.id !== weaponId
+    );
+
+    // Adiciona ao histórico
+    drawnWeapons.push(weapon);
+
+    // Salva o progresso
+    saveProgress();
+
+    // Atualiza a interface
+    updateWheel();
+    updateCounters();
+    renderHistory();
+
+    // Atualiza o botão de sorteio
+    if (remainingWeapons.length === 0) {
+        spinButton.disabled = true;
+        spinButton.textContent = "TODAS AS ARMAS SORTEADAS";
+    } else {
+        spinButton.disabled = false;
+        spinButton.textContent = "GIRAR ROLETA";
+    }
+}
+
+
+
 
 // ==============================
 // ATUALIZAÇÃO DA ROLETA
@@ -98,6 +238,14 @@ function updateWheel() {
 
         icon.classList.add("weapon-icon");
 
+        icon.style.cursor = "pointer";
+        icon.title = `Clique para remover ${weapon.name}`;
+
+        icon.addEventListener("click", (event) => {
+            event.stopPropagation();
+            removeWeaponFromWheel(weapon.id);
+        });
+
         icon.style.left = `${x}px`;
         icon.style.top = `${y}px`;
 
@@ -124,7 +272,7 @@ function updateCounters() {
         `${remainingWeapons.length} / ${weapons.length}`;
 
     drawnWeaponsElement.textContent =
-        weapons.length - remainingWeapons.length;
+        drawnWeapons.length;
 }
 
 
@@ -187,11 +335,14 @@ function finishSpin() {
         weapon => weapon.id !== selectedWeapon.id
     );
 
+    drawnWeapons.push(selectedWeapon);
+    saveProgress();
+
     // Exibe o resultado
     showResult(selectedWeapon);
 
     // Atualiza o histórico e os contadores
-    updateHistory(selectedWeapon);
+    renderHistory();
     updateCounters();
 
     // Atualiza as divisões e os ícones
@@ -308,8 +459,25 @@ resetButton.addEventListener("click", resetRoulette);
 // INICIALIZAÇÃO
 // ==============================
 
+loadProgress()
+
 updateWheel();
 updateCounters();
+renderHistory();
+
+if (remainingWeapons.length === 0) {
+
+    spinButton.disabled = true;
+    spinButton.textContent = "TODAS AS ARMAS SORTEADAS";
+
+} else {
+
+    spinButton.disabled = false;
+    spinButton.textContent = "GIRAR ROLETA";
+
+}
+
+resetButton.disabled = false;
 
 // ==============================
 // REINICIAR ROLETA
@@ -322,6 +490,8 @@ function resetRoulette() {
 
     // Recupera todas as armas
     remainingWeapons = [...weapons];
+    drawnWeapons = [];
+    saveProgress();
 
     // Limpa o resultado
     selectedWeapon = null;
@@ -354,6 +524,3 @@ function resetRoulette() {
 
     resetButton.disabled = false;
 }
-
-// Evento do botão de reinicialização
-resetButton.addEventListener("click", resetRoulette);
